@@ -1,0 +1,12 @@
+{
+  "name": "arabic-dates",
+  "version": "0.1.0",
+  "description": "Arabic dates the way each region writes them (Libya and Egypt, the Levant, Algeria and Tunisia, Morocco), Hijri dates and Arabic time-ago. No dependencies.",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": ["arabic", "hijri", "date", "i18n", "rtl", "libya"],
+  "author": "Abdrhman (Kodeabdo)",
+  "license": "MIT"
+}
