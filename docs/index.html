@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التاريخ بالعربي | arabic-dates</title>
+<meta name="description" content="التاريخ بالعربي كيف يكتبه كل بلد، والتاريخ الهجري.">
+<style>
+  :root { --bg:#f6f8f7; --fg:#1d2723; --muted:#5d6b65; --card:#fff; --line:#dde5e1; --accent:#1f7a5c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#101614; --fg:#e7efeb; --muted:#9fb0a8; --card:#18201d; --line:#2c3833; --accent:#4fc39a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--fg); line-height:1.7; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { margin:0 0 4px; font-size:1.6rem; }
+  p.lead { margin:0 0 20px; color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  .row { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; }
+  input, select { padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); font:inherit; }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:8px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td:first-child { color:var(--muted); width:40%; }
+  footer { color:var(--muted); font-size:.9rem; text-align:center; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>التاريخ بالعربي</h1>
+  <p class="lead">اختار يوم وبلد، وشوف كيف يتكتب التاريخ الميلادي والهجري.</p>
+
+  <div class="card row">
+    <label>اليوم <input type="date" id="day"></label>
+    <label>البلد
+      <select id="region">
+        <option value="LY">ليبيا ومصر والخليج</option>
+        <option value="levant">الشام والعراق</option>
+        <option value="dz">الجزائر وتونس</option>
+        <option value="ma">المغرب</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="arab"> أرقام عربية</label>
+  </div>
+
+  <div class="card">
+    <table>
+      <tr><td>الميلادي</td><td id="g"></td></tr>
+      <tr><td>الهجري</td><td id="h"></td></tr>
+      <tr><td>الاثنين معا</td><td id="b"></td></tr>
+      <tr><td>بالنسبة لليوم</td><td id="ago"></td></tr>
+    </table>
+  </div>
+
+  <footer>
+    <p>مشروع مفتوح المصدر من <a href="https://github.com/Kodeabdo">Kodeabdo</a>، رخصة MIT. الكود على <a href="https://github.com/Kodeabdo/arabic-dates">GitHub</a>.</p>
+  </footer>
+</main>
+
+<script src="../src/index.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var today = new Date();
+  $('day').value = today.toISOString().slice(0, 10);
+
+  function render() {
+    var parts = $('day').value.split('-').map(Number);
+    if (parts.length !== 3 || !parts[0]) return;
+    var d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 12));
+    var opts = { region: $('region').value, timeZone: 'UTC', weekday: true, digits: $('arab').checked ? 'arab' : 'latn' };
+    $('g').textContent = ArabicDates.formatDate(d, opts);
+    $('h').textContent = ArabicDates.formatHijri(d, opts);
+    $('b').textContent = ArabicDates.formatBoth(d, { region: opts.region, timeZone: 'UTC', digits: opts.digits });
+    var startToday = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate(), 12);
+    $('ago').textContent = ArabicDates.timeAgo(d, startToday, opts);
+  }
+
+  ['day', 'region', 'arab'].forEach(function (id) { $(id).addEventListener('input', render); });
+  render();
+})();
+</script>
+</body>
+</html>
